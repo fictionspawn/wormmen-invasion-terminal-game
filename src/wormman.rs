@@ -60,4 +60,26 @@ pub fn window_wormman(state: &mut GameState, buffer: [u8; 1]) {
 }
 
     
-
+pub fn wormman_move_seconds(state: &mut GameState) {
+    if state.move_wormman.wormman == true {
+        if state.move_wormman.x < -3 {
+            state.move_wormman.wormman_right = true;
+        }
+        if state.move_wormman.x > 14 {
+            state.move_wormman.wormman_right = false;
+        }
+        if state.move_wormman.wormman_right {
+            state.move_wormman.x += 1;
+            state.move_wormman.wkill = state.move_wormman.x + 1;
+        } else {
+            state.move_wormman.x -= 1;
+            state.move_wormman.wkill = state.move_wormman.x - 1;
+        }
+            if state.move_wormman.y == state.move_char.y {
+        if state.move_wormman.x == state.move_char.x || state.move_wormman.x + 1 == state.move_char.x || state.move_char.x == state.move_wormman.x - 1 { 
+                println!("The wormman eats you alive as you scream in terror.");
+                state.death = true;
+            }
+        } 
+    }
+}
