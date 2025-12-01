@@ -36,7 +36,7 @@ pub fn window_wormman(state: &mut GameState, buffer: [u8; 1]) {
     if state.move_char.y == 3 {
     if state.move_char.x == 7 && state.item.blade_taken && !state.window_wormman.wormman && !state.window_wormman.wormman_init { 
         state.window_wormman.wormman_init = true;
-        println!("A wormman falls through the wondow and comes crawling towards you.");
+        println!("A wormman falls through the window and comes crawling towards you.");
         state.window_wormman.wormman = true;
         state.window_wormman.x = 12;
         state.window_wormman.y = 3;

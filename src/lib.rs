@@ -108,16 +108,8 @@ pub fn play_game() {
     let mut last_wormman_update = SystemTime::now();
     let wormman_interval = Duration::from_secs(1);
 
-/*
-    if last_wormman_update.elapsed().unwrap_or(Duration::from_secs(0)) >= wormman_interval {
-            wormman_move_seconds(&mut state);
-            last_wormman_update = SystemTime::now();
-        }
-*/
     while game {
-
   
-     //   thread::sleep(timer);
         //Game contol, keydown movement
         let stdin = 0;
         let termios = Termios::from_fd(stdin).unwrap();
@@ -137,8 +129,6 @@ pub fn play_game() {
         reader.read(&mut buffer).unwrap_or(0);
         tcsetattr(stdin, TCSANOW, &termios).unwrap();
 
-        window_wormman(&mut state, buffer);
-        //wormman_move(&mut state, buffer);
         let last = state.move_char.x;
         state.move_char.step_count += 1;
         
@@ -147,27 +137,64 @@ pub fn play_game() {
         const I: [u8; 1] = [105];
         const H: [u8; 1] = [104];
         const X: [u8; 1] = [120];
+        const Q: [u8; 1] = [113];
+
         if last_wormman_update.elapsed().unwrap_or(Duration::from_secs(0)) >= wormman_interval {
             wormman_move(&mut state, buffer);
+            window_wormman(&mut state, buffer);
             last_wormman_update = SystemTime::now();
+        /*    if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
+                if state.move_wormman.wormman {
+                    println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
+                }
+            }*/
+        }
+
+          //print coordinates of hero and wormmen
+        /*if buffer != [0] {
+            wormman_move(&mut state, buffer);
+            println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
             if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
                 if state.move_wormman.wormman {
                     println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
                 }
             }
-        }
-
+            window_wormman(&mut state, buffer);
+    }*/
+//TODO: Add a look-around key
         if buffer == H {
-            println!("Wormmen Invasion is a text based 2D platformer.\nMove your character using wasd. Press e for actions,\ni for inventory, h for help and x to exit the game.");
+            println!("Wormmen Invasion is a text based 2D platformer.\nMove your character using wasd. Press e for actions,\ni for inventory, h for help and x to exit the game. Any other key checks nearby movements.");
         }
         if buffer == I {
             println!("Inventory: {:?}", state.item.inventory);
         }
         if buffer == A {
             state.move_char.x -= 1;
+            wormman_move(&mut state, buffer);
+            println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
+            if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
+                if state.move_wormman.wormman {
+                    println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
+                }
+            }
+            window_wormman(&mut state, buffer);
         }
         if buffer == D {
             state.move_char.x += 1;
+            wormman_move(&mut state, buffer);
+            println!("Hero: {}, {}", state.move_char.x, state.move_char.y);
+            if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
+                if state.move_wormman.wormman {
+                    println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
+                }
+            }
+            window_wormman(&mut state, buffer);
+        } 
+        if buffer == Q {
+            println!("Hero: {}, {}", state.move_char.x, state.move_char.y);
+            if (state.move_char.y == 0 && state.move_char.x == 5) || (state.move_char.y == 1) || state.move_char.y == 2 {
+                println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
+            }
         }
         
         if state.death {
@@ -188,21 +215,6 @@ pub fn play_game() {
         ladder_up_down(&mut state, buffer);
     }
 
-//        while state.move_wormman.wormman {
-   //     wormman_move_seconds(&mut state);
-    //        println!("{}", state.move_wormman.x);
- //       }
-
-          //print coordinates of hero and wormmen
-    if buffer != [0] {
-        //wormman_move(&mut state, buffer);
-        println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
-        if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
-            if state.move_wormman.wormman {
-                println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-            }
-        }
-    }
       //  println!("Step count: {}", state.move_char.step_count);
 
         if buffer == X {
