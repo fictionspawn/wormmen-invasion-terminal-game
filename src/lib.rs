@@ -5,7 +5,7 @@ use crate::firstfloor::{first_floor};
 mod basement;
 use crate::basement::{basement, sewers};
 mod wormman;
-use crate::wormman::{wormman_move, window_wormman, wormman_move_seconds};
+use crate::wormman::{wormman_move, window_wormman};
 mod ladderupdown;
 use crate::ladderupdown::{ladder_up_down, climb_lamp};
 mod attic;
@@ -17,7 +17,6 @@ use std::io::Read;
 use std::io::Write;
 use termios::{Termios, TCSANOW, ECHO, ICANON, tcsetattr};
 use std::time::{Duration, SystemTime};
-use std::thread;
 
 // Defining structs for different game mechanics
 // Hero movements
@@ -104,9 +103,10 @@ pub fn play_game() {
     let mut state = GameState::new();
 
     let game:bool = true;
-    let timer = Duration::from_secs(2);
+
+    //Wormman movement speed.
     let mut last_wormman_update = SystemTime::now();
-    let wormman_interval = Duration::from_secs(1);
+    let wormman_interval = Duration::from_millis(333);
 
     while game {
   
@@ -138,32 +138,18 @@ pub fn play_game() {
         const H: [u8; 1] = [104];
         const X: [u8; 1] = [120];
         const Q: [u8; 1] = [113];
+        const E: [u8; 1] = [101];
 
+        //Wormman movement speed
         if last_wormman_update.elapsed().unwrap_or(Duration::from_secs(0)) >= wormman_interval {
             wormman_move(&mut state, buffer);
             window_wormman(&mut state, buffer);
             last_wormman_update = SystemTime::now();
-        /*    if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
-                if state.move_wormman.wormman {
-                    println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-                }
-            }*/
         }
-
-          //print coordinates of hero and wormmen
-        /*if buffer != [0] {
-            wormman_move(&mut state, buffer);
-            println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
-            if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
-                if state.move_wormman.wormman {
-                    println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-                }
-            }
-            window_wormman(&mut state, buffer);
-    }*/
-//TODO: Add a look-around key
+      
+        //get help
         if buffer == H {
-            println!("Wormmen Invasion is a text based 2D platformer.\nMove your character using wasd. Press e for actions,\ni for inventory, h for help and x to exit the game. Any other key checks nearby movements.");
+            println!("Wormmen Invasion is a text based 2D platformer.\nMove your character using wasd. Press e for actions,\ni for inventory, h for help, x to exit the game and q to check for nearby wormmen.");
         }
         if buffer == I {
             println!("Inventory: {:?}", state.item.inventory);
@@ -194,6 +180,19 @@ pub fn play_game() {
             println!("Hero: {}, {}", state.move_char.x, state.move_char.y);
             if (state.move_char.y == 0 && state.move_char.x == 5) || (state.move_char.y == 1) || state.move_char.y == 2 {
                 println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
+            }
+        }
+        if buffer == E {
+            if state.window_wormman.wormman {
+                if state.window_wormman.wkill == state.move_char.x + 1 && state.move_char.y == 3 {
+                    println!("You stab the wormman in the chest. Dark red blood pumps out. The wormman falls over, gasping for air. It dies.");
+                    state.window_wormman.wormman = false;
+                }
+            } else if state.move_wormman.wormman {
+                if ((state.move_wormman.wkill == state.move_char.x - 1 && state.move_wormman.wormman_right) || (state.move_wormman.wkill == state.move_char.x + 1 && state.move_wormman.wormman_right == false)) && state.move_char.y == 1 {
+                    println!("You stab the wormman in the neck. Drewling dark blood it falls over on the stone floor and dies.");
+                    state.move_wormman.wormman = false;
+                }
             }
         }
         
