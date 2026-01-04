@@ -40,8 +40,23 @@ pub fn climb_lamp(state: &mut GameState, buffer: [u8;1]) {
     println!("You are in some kind of attic. Some crates and rubbish lie around. Moonlight from a window in the ceiling lights up the room.{}", something);
     state.move_char.y = 3;
     }
-    if state.move_char.x < 10 || state.move_char.x > 10 {
-                state.move_char.x = 10;
+    //TODO: Make the lamp wiggle to jump through the window. 
+   // if state.move_char.x < 10 || state.move_char.x > 10 {
+     //           state.move_char.x = 10;
+   // }
+   match state.move_char.x {
+           14 => {
+           println!("You broke the window when you fell in. Lucky you didn't cut yourself. Press 'E' to climb through.");
+           state.move_char.x = 14;
+       },
+        17 => {
+           println!("There's a strange mask on the floor.");
+       },
+       n if n > 18 => {
+           state.move_char.x = 19;
+           println!("You've reached a wall");
+       },
+       _ => (),
     }
 }
 

@@ -27,6 +27,8 @@ pub struct MoveChar {
     ladder_down: bool,
     sewer_stepcount: u32,
     step_count: u32,
+    lamp_moving: bool,
+    lamp_moving_a: bool,
 }
 
 //Wormman movements
@@ -66,6 +68,8 @@ impl GameState {
                 ladder_down: false,
                 sewer_stepcount: 0,
                 step_count: 0,
+                lamp_moving: false,
+                lamp_moving_a: false,
             },
             item: Item {
                 inventory: Vec::new(),
@@ -106,7 +110,7 @@ pub fn play_game() {
 
     //Wormman movement speed.
     let mut last_wormman_update = SystemTime::now();
-    let wormman_interval = Duration::from_millis(333);
+    let wormman_interval = Duration::from_millis(500);
 
     while game {
   
@@ -145,6 +149,27 @@ pub fn play_game() {
             wormman_move(&mut state, buffer);
             window_wormman(&mut state, buffer);
             last_wormman_update = SystemTime::now();
+            if state.move_char.y == 2 {
+                if state.move_char.x == 11 {
+                    if state.move_char.lamp_moving == false {
+                        state.move_char.lamp_moving_a = true;
+                        state.move_char.x = 10;
+                    } else {
+                        state.move_char.x = 16;
+                        println!("You jump off the lamp and through the window in the wall. You fall on the ground in a dark room."); 
+                    }
+                }
+                if state.move_char.x == 9 {
+                    if state.move_char.lamp_moving_a {
+                        state.move_char.lamp_moving = true;
+                        state.move_char.x = 10;
+                    } else {
+                        state.move_char.x = 10;
+                    }
+                }
+                   // println!("{}", state.move_char.lamp_moving);
+                   //     println!("{}", state.move_char.x);
+            }
         }
       
         //get help

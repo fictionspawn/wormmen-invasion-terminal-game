@@ -3,7 +3,10 @@ use crate::{GameState};
 pub fn ground_floor(state: &mut GameState, buffer: [u8; 1]) {
         match state.move_char.x {
             5 => state.move_char.ladder_up = true,
-            n if n < 1 => println!("There's a solid brick wall to your left"),
+            n if n < 1 => { 
+                println!("There's a solid brick wall to your left");
+                state.move_char.x = 1;
+            },
             n if n > 13 => if state.item.inventory.contains(&"Dungeon Key".to_string()) {
                 println!("Congratulations! You escaped the dungeon!");
                 state.death = true;

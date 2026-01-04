@@ -19,7 +19,7 @@ pub fn first_floor(state: &mut GameState, buffer: [u8; 1]) {
             state.move_char.x = -3;
         },
         n if n > 13 =>  {
-            println!("You've reached a wall");
+            println!("You've reached a wall. There's a window further up. You can't reach it.");
             state.move_char.x = 14;
         },
         10 => if buffer == [119] {
