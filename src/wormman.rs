@@ -29,6 +29,9 @@ pub fn wormman_move(state: &mut GameState, buffer: [u8; 1]) {
                 }
             }
         }
+        if state.move_char.y == 1 {
+            println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
+        }
     }
 }
 

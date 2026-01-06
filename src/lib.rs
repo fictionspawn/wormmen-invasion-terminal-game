@@ -10,6 +10,8 @@ mod ladderupdown;
 use crate::ladderupdown::{ladder_up_down, climb_lamp};
 mod attic;
 use crate::attic::attic;
+mod secretroom;
+use crate::secretroom::secret_room;
 
 extern crate termios;
 use std::io;
@@ -47,6 +49,7 @@ pub struct Item {
     lantern_picked_up: bool,
     key_picked_up: bool,
     blade_taken: bool,
+    mask_picked_up: bool,
 }
 
 //Defining them all in one gamestate struct
@@ -76,6 +79,7 @@ impl GameState {
                 lantern_picked_up: false, 
                 key_picked_up: false,
                 blade_taken: false,
+                mask_picked_up: false,
             },
             death: false,
             move_wormman: MoveWormman {
@@ -182,7 +186,7 @@ pub fn play_game() {
         if buffer == A {
             state.move_char.x -= 1;
             wormman_move(&mut state, buffer);
-            println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
+           // println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
             if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
                 if state.move_wormman.wormman {
                     println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
@@ -193,7 +197,7 @@ pub fn play_game() {
         if buffer == D {
             state.move_char.x += 1;
             wormman_move(&mut state, buffer);
-            println!("Hero: {}, {}", state.move_char.x, state.move_char.y);
+        //    println!("Hero: {}, {}", state.move_char.x, state.move_char.y);
             if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
                 if state.move_wormman.wormman {
                     println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
@@ -206,8 +210,17 @@ pub fn play_game() {
             if (state.move_char.y == 0 && state.move_char.x == 5) || (state.move_char.y == 1) || state.move_char.y == 2 {
                 println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
             }
+            if state.move_char.y == 3 && state.window_wormman.wormman {
+                println!("Wormman: {}, {}", state.window_wormman.x, state.window_wormman.y);
+            }
         }
         if buffer == E {
+            if (state.move_char.y == 0 && state.move_char.x == 5) || (state.move_char.y == 1) || state.move_char.y == 2 {
+                println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
+            }
+            if state.move_char.y == 3 && state.window_wormman.wormman {
+                println!("Wormman: {}, {}", state.window_wormman.x, state.window_wormman.y);
+            }
             if state.window_wormman.wormman {
                 if state.window_wormman.wkill == state.move_char.x + 1 && state.move_char.y == 3 {
                     println!("You stab the wormman in the chest. Dark red blood pumps out. The wormman falls over, gasping for air. It dies.");
@@ -231,7 +244,11 @@ pub fn play_game() {
               0 => ground_floor(&mut state, buffer),
               1 =>  first_floor(&mut state, buffer),
               -1 =>  basement(&mut state, buffer, last),
-              2 =>  climb_lamp(&mut state, buffer),
+              2 =>  if state.move_char.x >= 14 { 
+                    secret_room(&mut state, buffer);
+              } else {
+                  climb_lamp(&mut state, buffer);
+              },
               -2 =>  sewers(&mut state),
               3 =>  attic(&mut state, buffer),
               _ => {},

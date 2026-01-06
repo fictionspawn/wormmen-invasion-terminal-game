@@ -22,13 +22,13 @@ pub fn ladder_up_down(state: &mut GameState, buffer: [u8; 1]) {
             println!("There's a ladder going down.");
         }
     }
+    println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
 }
 
 pub fn climb_lamp(state: &mut GameState, buffer: [u8;1]) {
     if buffer == [115] {
         println!("You drop yourself back down on the stone floor.");
-        state.move_char.y = 1; 
-                
+        state.move_char.y = 1;               
     }
     if buffer ==[119] {
         let something: &str;
@@ -40,24 +40,6 @@ pub fn climb_lamp(state: &mut GameState, buffer: [u8;1]) {
     println!("You are in some kind of attic. Some crates and rubbish lie around. Moonlight from a window in the ceiling lights up the room.{}", something);
     state.move_char.y = 3;
     }
-    //TODO: Make the lamp wiggle to jump through the window. 
-   // if state.move_char.x < 10 || state.move_char.x > 10 {
-     //           state.move_char.x = 10;
-   // }
-   match state.move_char.x {
-           14 => {
-           println!("You broke the window when you fell in. Lucky you didn't cut yourself. Press 'E' to climb through.");
-           state.move_char.x = 14;
-       },
-        17 => {
-           println!("There's a strange mask on the floor.");
-       },
-       n if n > 18 => {
-           state.move_char.x = 19;
-           println!("You've reached a wall");
-       },
-       _ => (),
-    }
 }
 
 pub fn staircase_down(state: &mut GameState) {
@@ -68,10 +50,12 @@ pub fn staircase_down(state: &mut GameState) {
         } else {
             println!("It's too dark to go down there.");
     }
+    println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
 }
 
 pub fn staircase_up(state: &mut GameState) {
     state.move_char.y = 1;
     state.move_char.x = 0;
     println!("You walk back up the stairs.");
+    println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
 }
