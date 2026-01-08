@@ -5,3 +5,7 @@ edition = "2024"
 
 [dependencies]
 termios = "0.3"
+ascii_table = "3.0"
+termion = "2.0"
+
+

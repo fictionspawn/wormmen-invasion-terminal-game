@@ -3,7 +3,7 @@ use crate::groundfloor::ground_floor;
 mod firstfloor;
 use crate::firstfloor::{first_floor};
 mod basement;
-use crate::basement::{basement, sewers};
+use crate::basement::{basement};
 mod wormman;
 use crate::wormman::{wormman_move, window_wormman};
 mod ladderupdown;
@@ -12,6 +12,8 @@ mod attic;
 use crate::attic::attic;
 mod secretroom;
 use crate::secretroom::secret_room;
+mod sewers;
+use crate::sewers::sewers;
 
 extern crate termios;
 use std::io;
@@ -20,11 +22,20 @@ use std::io::Write;
 use termios::{Termios, TCSANOW, ECHO, ICANON, tcsetattr};
 use std::time::{Duration, SystemTime};
 
+use ascii_table::{AsciiTable};
+extern crate termion;
+
+use termion::{clear, cursor};
+
+use std::fmt::Display;
+
+
 // Defining structs for different game mechanics
 // Hero movements
 pub struct MoveChar {
     x: i32,
     y: i32,   
+    story_text: String,
     ladder_up: bool,
     ladder_down: bool,
     sewer_stepcount: u32,
@@ -67,6 +78,7 @@ impl GameState {
             move_char: MoveChar {
                 x: 0,
                 y: 0,
+                story_text: format!("You wake up in a dark dungeon. There's a brick wall to your{}\na left, ladder to your right, and a dim glow beyond the ladder.", clear::UntilNewline),
                 ladder_up: false,
                 ladder_down: false,
                 sewer_stepcount: 0,
@@ -110,14 +122,36 @@ pub fn intro() {
 pub fn play_game() {
     let mut state = GameState::new();
 
-    let game:bool = true;
+    let ascii_table = AsciiTable::default();
+
+    let game: bool = true;
 
     //Wormman movement speed.
     let mut last_wormman_update = SystemTime::now();
     let wormman_interval = Duration::from_millis(500);
 
     while game {
-  
+
+        let data: Vec<Vec<&dyn Display>> = vec![
+            vec![&"Hero:",&state.move_char.x, &state.move_char.y],
+            if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || (state.move_char.y == 2 && (state.move_char.x >= 9 && state.move_char.x <= 15)) {
+                vec![&"Wormman:", &state.move_wormman.x, &state.move_wormman.y]
+            } else if state.window_wormman.wormman {
+                vec![&"Wormman:", &state.window_wormman.x, &state.window_wormman.y]
+            } else {
+                vec![&"Safe"]
+            },
+           // vec![&state.move_char.story_text]
+        ];
+
+        let s = ascii_table.format(data.clone())
+            .replace("\n", &format!("{}\n", clear::UntilNewline));
+        
+        print!("{}{}", cursor::Hide, cursor::Goto(1, 1));
+        println!("Welcome to WormmenInvasion!{} \nWormmen Invasion is a coordinate-based platform game.{}\nMove your character with wasd. Press e for actions,{}\ni for inventory, h for help and x to exit the game.{}\n {}", clear::UntilNewline, clear::UntilNewline, clear::UntilNewline, clear::UntilNewline, clear::UntilNewline);
+        print!("{} {} {}", s, state.move_char.story_text,  clear::AfterCursor);
+
+ 
         //Game contol, keydown movement
         let stdin = 0;
         let termios = Termios::from_fd(stdin).unwrap();
@@ -154,13 +188,15 @@ pub fn play_game() {
             window_wormman(&mut state, buffer);
             last_wormman_update = SystemTime::now();
             if state.move_char.y == 2 {
-                if state.move_char.x == 11 {
+                if state.move_char.x >= 11 && state.move_char.x <= 14 {
                     if state.move_char.lamp_moving == false {
                         state.move_char.lamp_moving_a = true;
                         state.move_char.x = 10;
                     } else {
                         state.move_char.x = 16;
-                        println!("You jump off the lamp and through the window in the wall. You fall on the ground in a dark room."); 
+                        state.move_char.story_text = "You jump off the lamp and through the window in the wall. You fall on the floor in a dark room.".to_string(); 
+                        state.move_char.lamp_moving = false;
+                        state.move_char.lamp_moving_a = false;
                     }
                 }
                 if state.move_char.x == 9 {
@@ -171,64 +207,33 @@ pub fn play_game() {
                         state.move_char.x = 10;
                     }
                 }
-                   // println!("{}", state.move_char.lamp_moving);
-                   //     println!("{}", state.move_char.x);
             }
         }
       
         //get help
         if buffer == H {
-            println!("Wormmen Invasion is a text based 2D platformer.\nMove your character using wasd. Press e for actions,\ni for inventory, h for help, x to exit the game and q to check for nearby wormmen.");
+            state.move_char.story_text = "Wormmen Invasion is a text based 2D platformer.\nMove your character using wasd. Press e for actions,\ni for inventory, h for help, x to exit the game and q to check for nearby wormmen.".to_string();
         }
-        if buffer == I {
-            println!("Inventory: {:?}", state.item.inventory);
-        }
+      
         if buffer == A {
             state.move_char.x -= 1;
-            wormman_move(&mut state, buffer);
-           // println!("Hero: {} , {}", state.move_char.x, state.move_char.y);
-            if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
-                if state.move_wormman.wormman {
-                    println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-                }
-            }
-            window_wormman(&mut state, buffer);
-        }
+            state.move_char.story_text = "".to_string();
+         }
         if buffer == D {
             state.move_char.x += 1;
-            wormman_move(&mut state, buffer);
-        //    println!("Hero: {}, {}", state.move_char.x, state.move_char.y);
-            if state.move_char.y == 1 || (state.move_char.x == 5 && state.move_char.y == 0) || state.move_char.y == 2  || (state.move_char.y == 3 && state.move_char.x == 10) {
-                if state.move_wormman.wormman {
-                    println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-                }
-            }
-            window_wormman(&mut state, buffer);
-        } 
+            state.move_char.story_text = "".to_string();
+              } 
         if buffer == Q {
-            println!("Hero: {}, {}", state.move_char.x, state.move_char.y);
-            if (state.move_char.y == 0 && state.move_char.x == 5) || (state.move_char.y == 1) || state.move_char.y == 2 {
-                println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-            }
-            if state.move_char.y == 3 && state.window_wormman.wormman {
-                println!("Wormman: {}, {}", state.window_wormman.x, state.window_wormman.y);
-            }
-        }
+              }
         if buffer == E {
-            if (state.move_char.y == 0 && state.move_char.x == 5) || (state.move_char.y == 1) || state.move_char.y == 2 {
-                println!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-            }
-            if state.move_char.y == 3 && state.window_wormman.wormman {
-                println!("Wormman: {}, {}", state.window_wormman.x, state.window_wormman.y);
-            }
             if state.window_wormman.wormman {
                 if state.window_wormman.wkill == state.move_char.x + 1 && state.move_char.y == 3 {
-                    println!("You stab the wormman in the chest. Dark red blood pumps out. The wormman falls over, gasping for air. It dies.");
+                    state.move_char.story_text = "You stab the wormman in the chest. Dark red blood pumps out. The wormman falls over, gasping for air. It dies.".to_string();
                     state.window_wormman.wormman = false;
                 }
             } else if state.move_wormman.wormman {
                 if ((state.move_wormman.wkill == state.move_char.x - 1 && state.move_wormman.wormman_right) || (state.move_wormman.wkill == state.move_char.x + 1 && state.move_wormman.wormman_right == false)) && state.move_char.y == 1 {
-                    println!("You stab the wormman in the neck. Drewling dark blood it falls over on the stone floor and dies.");
+                    state.move_char.story_text = "You stab the wormman in the neck. Drewling dark blood it falls over on the stone floor and dies.".to_string();
                     state.move_wormman.wormman = false;
                 }
             }
@@ -249,17 +254,18 @@ pub fn play_game() {
               } else {
                   climb_lamp(&mut state, buffer);
               },
-              -2 =>  sewers(&mut state),
+              -2 =>  sewers(&mut state, buffer),
               3 =>  attic(&mut state, buffer),
               _ => {},
         }
         ladder_up_down(&mut state, buffer);
     }
 
-      //  println!("Step count: {}", state.move_char.step_count);
-
         if buffer == X {
             break
+        }
+        if buffer == I {
+            state.move_char.story_text = format!("Inventory: {:?}", state.item.inventory);
         }
     }
 }
