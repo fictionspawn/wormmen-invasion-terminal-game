@@ -1,7 +1,7 @@
-use wormmen_invasion::{intro, play_game};
+use wormmen_invasion::{play_game};
 
 fn main() {
-    intro();
+    //intro();
     play_game();
 }
 

@@ -1,4 +1,5 @@
 use crate::{GameState};
+use crate::termion::clear;
 
 pub fn wormman_move(state: &mut GameState, buffer: [u8; 1]) {
     if state.move_wormman.wormman == true {
@@ -17,21 +18,19 @@ pub fn wormman_move(state: &mut GameState, buffer: [u8; 1]) {
         }
         if state.move_wormman.y == state.move_char.y {
             if state.move_wormman.x == state.move_char.x || state.move_wormman.x + 1 == state.move_char.x || state.move_char.x == state.move_wormman.x - 1 { 
-                println!("The wormman eats you alive as you scream in terror.");
+               // state.move_char.story_text = "".to_string();
+                state.move_char.story_text = "The wormman eats you alive as you scream in terror.".to_string();
                 state.death = true;
             }
         } 
-        if state.item.inventory.contains(&"Blade".to_string()) {
+      /*  if state.item.inventory.contains(&"Blade".to_string()) {
             if ((state.move_wormman.wkill == state.move_char.x - 1 && state.move_wormman.wormman_right) || (state.move_wormman.wkill == state.move_char.x + 1 && state.move_wormman.wormman_right == false)) && state.move_wormman.wormman && state.move_char.y == 1 {
                 if buffer == [101] {
-                    state.move_char.story_text = "You stab the wormman in the chest. Dark red blood pumps out. The wormman falls over, gasping for air. It dies.".to_string();
+                    state.move_char.story_text = format!("You stab the wormman in the chest. Dark red blood pumps out.{}\nThe wormman falls over, gasping for air. It dies.", clear::UntilNewline);
                     state.move_wormman.wormman = false;
                 }
             }
-        }
-        if state.move_char.y == 1 {
-//            state.move_char.story_text = format!("Wormman: {}, {}", state.move_wormman.x, state.move_wormman.y);
-        }
+        }*/
     }
 }
 
@@ -39,7 +38,10 @@ pub fn window_wormman(state: &mut GameState, buffer: [u8; 1]) {
     if state.move_char.y == 3 {
         if state.move_char.x == 7 && state.item.blade_taken && !state.window_wormman.wormman && !state.window_wormman.wormman_init { 
             state.window_wormman.wormman_init = true;
+if !state.death { 
             state.move_char.story_text = "A wormman falls through the window and comes crawling towards you.".to_string();
+} else {
+            state.move_char.story_text = "".to_string();}
             state.window_wormman.wormman = true;
             state.window_wormman.x = 12;
             state.window_wormman.y = 3;
@@ -49,15 +51,16 @@ pub fn window_wormman(state: &mut GameState, buffer: [u8; 1]) {
            // state.move_char.story_text = format!("Wormman: {}, {}", state.window_wormman.x, state.window_wormman.y);
          
             if (state.window_wormman.x == state.move_char.x || state.window_wormman.x + 1 == state.move_char.x || state.window_wormman.x - 1 == state.move_char.x) && state.window_wormman.wormman {
-                println!("The wormman devours you. You die in horror.");
+                state.move_char.story_text = "".to_string(); 
+                state.move_char.story_text = "The wormman devours you. You die in horror.".to_string();
                 state.death = true;
             } 
-            if state.window_wormman.wkill == state.move_char.x + 1 && state.window_wormman.wormman && state.move_char.y == 3 {
+          /*  if state.window_wormman.wkill == state.move_char.x + 1 && state.window_wormman.wormman && state.move_char.y == 3 {
                 if buffer == [101] {
                     state.move_char.story_text = "You stab the wormman in the chest. Dark red blood pumps out. The wormman falls over, gasping for air. It dies.".to_string();
                     state.window_wormman.wormman = false;
                 }
-            }
+            }*/
         }
     }
 }
